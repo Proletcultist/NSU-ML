@@ -29,7 +29,7 @@
   import matplotlib.patches as mpatches
   import pandas as pd
   from sklearn.datasets import make_blobs
-  from sklearn.manifold import TSNE
+  from openTSNE.sklearn import TSNE
   from umap import UMAP
   from pacmap import PaCMAP
   from sklearn.preprocessing import StandardScaler
@@ -367,8 +367,10 @@
   for a in dfs_scaled:
     embedding = TSNE(
       perplexity=min(30, a - 1),
+      initialization='random',
+      negative_gradient_method='fft',
+      n_jobs=-1,
       random_state=random_states[0],
-      learning_rate='auto'
     ).fit_transform(dfs_scaled[a])
 
     fig, ax = plt.subplots()
@@ -392,8 +394,10 @@
   for a in dfs_scaled:
     embedding = TSNE(
       perplexity=min(30, a - 1),
-      random_state=random_states[1],
-      learning_rate='auto'
+      initialization='random',
+      negative_gradient_method='fft',
+      n_jobs=-1,
+      random_state=random_states[0],
     ).fit_transform(dfs_scaled[a])
 
     fig, ax = plt.subplots()
@@ -421,7 +425,7 @@
       n_neighbors=min(15, a - 1),
       compatibility_layout=False,
       random_state=random_states[0],
-    ).fit_transform(pcas[a].transform(dfs[a]))
+    ).fit_transform(pcas[a].transform(dfs_scaled[a]))
 
     fig, ax = plt.subplots()
     ax.scatter(embedding[:, 0], embedding[:, 1])
@@ -448,7 +452,7 @@
     embedding = PaCMAP(
       n_neighbors=min(10, a - 1),
       random_state=random_states[0],
-    ).fit_transform(pcas[a].transform(dfs[a]))
+    ).fit_transform(pcas[a].transform(dfs_scaled[a]))
 
     fig, ax = plt.subplots()
     ax.scatter(embedding[:, 0], embedding[:, 1])
@@ -456,7 +460,7 @@
   ```
 ]
 
-= Visualization of df_a datasets with PaCMAP after PCA pre-rotation
+= Visualization of df_a datasets with tSNE after PCA pre-rotation
 
 #calepin.chunk(
   results: "auto",
@@ -473,9 +477,11 @@
   for a in dfs:
     embedding = TSNE(
       perplexity=min(30, a - 1),
+      initialization='random',
+      negative_gradient_method='fft',
+      n_jobs=-1,
       random_state=random_states[0],
-      learning_rate='auto'
-    ).fit_transform(pcas[a].transform(dfs[a]))
+    ).fit_transform(pcas[a].transform(dfs_scaled[a]))
 
     fig, ax = plt.subplots()
     ax.scatter(embedding[:, 0], embedding[:, 1])
@@ -483,7 +489,7 @@
   ```
 ]
 
-= Visualization of 2D points cloud df_256v
+= Visualization of 2D points cloud df_256v with PCA
 
 #calepin.chunk(
   results: "hide",
@@ -513,9 +519,9 @@
   })
 
   df_256v_scaled = StandardScaler().fit_transform(df_256v)
-  pca = PCA()
-  scores = pca.fit_transform(df_256v_scaled)
-  loadings = pca.components_
+  df_256v_pca = PCA().fit(df_256v_scaled)
+  scores = df_256v_pca.transform(df_256v_scaled)
+  loadings = df_256v_pca.components_
   ```
 ]
 
@@ -527,7 +533,7 @@
 )[
   ```python
   fig, ax = plt.subplots()
-  ax.plot(range(1, len(pca.explained_variance_ratio_) + 1), pca.explained_variance_ratio_, marker='o', markersize=3)
+  ax.plot(range(1, len(df_256v_pca.explained_variance_ratio_) + 1), df_256v_pca.explained_variance_ratio_, marker='o', markersize=3)
   plt.xlabel("Component num")
   plt.ylabel("Share of explained variance")
   ax.grid(True)
@@ -556,3 +562,184 @@
   plot_pc_pairs(scores, loadings, [0, 1, 2], show_vectors=True, rasterize_scatter=True, c=df_256v['label'])
   ```
 ]
+
+= Visualization of df_256v dataset with UMAP
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-umap-df-256v-1",
+  fig-caption: [df_256v dataset UMAP visualization],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = UMAP(
+    compatibility_layout=False,
+    random_state=random_states[0],
+  ).fit_transform(df_256v)
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-umap-df-256v-2",
+  fig-caption: [df_256v dataset UMAP visualization 2],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = UMAP(
+    compatibility_layout=False,
+    random_state=random_states[1],
+  ).fit_transform(df_256v)
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+= Visualization of df_256v dataset with PacMAP
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-pacmap-df-256v-1",
+  warning: false,
+  fig-caption: [df_256v dataset PacMAP visualization],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = PaCMAP(
+    random_state=random_states[0],
+  ).fit_transform(df_256v)
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-pacmap-df-256v-2",
+  warning: false,
+  fig-caption: [df_256v dataset PacMAP visualization 2],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = PaCMAP(
+    random_state=random_states[1],
+  ).fit_transform(df_256v)
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+= Visualization of df_256v dataset with tSNE
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-tsne-df-256v-1",
+  fig-caption: [df_256v dataset tSNE visualization],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = TSNE(
+    initialization='random',
+    negative_gradient_method='fft',
+    n_jobs=-1,
+    random_state=random_states[0],
+  ).fit_transform(df_256v.to_numpy())
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-tsne-df-256v-2",
+  fig-caption: [df_256v dataset tSNE visualization 2],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = TSNE(
+    initialization='random',
+    negative_gradient_method='fft',
+    n_jobs=-1,
+    random_state=random_states[0],
+  ).fit_transform(df_256v.to_numpy())
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+= Visualization of df_256v dataset with UMAP after PCA pre-rotation
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-umap-prerot-df-256v-1",
+  fig-caption: [df_256v dataset PCA + UMAP visualization],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = UMAP(
+    compatibility_layout=False,
+    random_state=random_states[0],
+  ).fit_transform(df_256v_pca.transform(df_256v_scaled))
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+= Visualization of df_256v dataset with PaCMAP after PCA pre-rotation
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-prerot-pacmap-df-256v-1",
+  warning: false,
+  fig-caption: [df_256v dataset PCA + PacMAP visualization],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = PaCMAP(
+    random_state=random_states[0],
+  ).fit_transform(df_256v_pca.transform(df_256v_scaled))
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
+= Visualization of df_256v dataset with tSNE after PCA pre-rotation
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-prerot-tsne-df-256v-1",
+  fig-caption: [df_256v datasets PCA + tSNE visualization],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  embedding = TSNE(
+    initialization='random',
+    negative_gradient_method='fft',
+    n_jobs=-1,
+    random_state=random_states[0],
+  ).fit_transform(df_256v_pca.transform(df_256v_scaled))
+
+  fig, ax = plt.subplots()
+  ax.scatter(embedding[:, 0], embedding[:, 1], rasterized=True, c=df_256v['label'])
+  plt.show()
+  ```
+]
+
