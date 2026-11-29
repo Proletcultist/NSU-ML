@@ -107,13 +107,9 @@
 
 = Plotting 4 components that explain the greatest amount of variance
 
-== `df_4`
-
 #calepin.chunk(
-  results: "auto",
-  label: "fig-df-4-explanatory-comps",
-  fig-caption: [df_4 pairs of components 0, 1, 3, 4],
-  fig-layout-columns: (1fr, 1fr),
+  results: "hide",
+  label: "components-pairs-plotting-func",
 )[
   ```python
   def plot_pc_pairs(scores, loadings, comp_indices, show_vectors=False, rasterize_scatter=False, c=None):
@@ -152,7 +148,18 @@
       ax.grid(True, alpha=0.3)
 
       plt.show()
+  ```
+]
 
+== `df_4`
+
+#calepin.chunk(
+  results: "auto",
+  label: "fig-df-4-explanatory-comps",
+  fig-caption: [df_4 pairs of components 0, 1, 3, 4],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
   scores = pcas[4].transform(dfs_scaled[4])
   loadings = pcas[4].components_
   plot_pc_pairs(scores, loadings, low_components_to_show, show_vectors=False)
