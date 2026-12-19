@@ -8,3 +8,4 @@ scikits.bootstrap>=1.1.1
 umap-learn>=0.6.0
 pacmap>=0.9.1
 openTSNE>=1.0.4
+git+https://github.com/Proletcultist/NaiveBayesClassifier-KDE.git@c176f20866bc3f2d208fb5f3e61915f03eb31ba6
