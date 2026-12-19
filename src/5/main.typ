@@ -34,6 +34,10 @@
   from naive_bayes_kde import NaiveBayesClassifier
   from matplotlib.lines import Line2D
   from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+  from sklearn.preprocessing import LabelEncoder
+  from sklearn.impute import SimpleImputer, KNNImputer
+  from sklearn.experimental import enable_iterative_imputer
+  from sklearn.impute import IterativeImputer
 
   n_features = 5
   feature_names = [f"X{i+1}" for i in range(n_features)]
@@ -282,5 +286,122 @@
   compare_lda_and_nb(
       dfs[kde_lda_angle], str(name), feature_names, bandwidth=0.5
   )
+  ```
+]
+
+= Playboy-stats-based datasets
+
+#calepin.chunk(
+  results: "verbatim",
+  label: "playboy-read",
+)[
+  ```python
+  class_label = 'HairColor'
+  features = ['Age', 'BirthDate', 'YearOfBirth', 'MonthOfBirth', 'MonthOfIssue', 'YearOfIssue', 'HeightM', 'WeightKg', 'BMI', 'Bust', 'Waist', 'Hips', 'BraSize', 'CupValue', 'CupSize', 'USA']
+
+  data = pd.read_csv('data.csv', na_values=['', 'nan', 'NULL', '?'])
+
+  str_cols = data.select_dtypes(include=['object', 'string']).columns
+  encoders = {}
+  for col in str_cols:
+    le = LabelEncoder()
+    original = data[col]
+    mask = original.notna()
+    
+    encoded = pd.Series(np.nan, index=data.index, dtype=float)
+    encoded.loc[mask] = le.fit_transform(original.loc[mask].astype(str))
+    
+    data[col] = encoded
+    encoders[col] = le
+
+  feature_cols = data.select_dtypes(include=[np.number]).columns.tolist()
+
+  dropna_data = data.dropna().copy()
+
+  simple_imp = SimpleImputer(strategy="median")
+  simple_imp_data = data.copy()
+  simple_imp_data[feature_cols] = simple_imp.fit_transform(data[feature_cols])
+
+  mice_imp = IterativeImputer(max_iter=10, random_state=random_state)
+  mice_data = data.copy()
+  mice_data[feature_cols] = mice_imp.fit_transform(data[feature_cols])
+
+  knn_imp = KNNImputer(n_neighbors=5)
+  knn_data = data.copy()
+  knn_data[feature_cols] = knn_imp.fit_transform(data[feature_cols])
+
+  imputed_dfs = {
+    "dropna": dropna_data,
+    "simple_imp": simple_imp_data,
+    "MICE": mice_data,
+    "KNN": knn_data,
+  }
+
+  def scatter_df_pairs(df, features, class_label):
+    for fst, snd in itertools.combinations(features, 2):
+        x = df[fst]
+        y = df[snd]
+
+        fig, ax = plt.subplots()
+        ax.set_axisbelow(True)
+        plt.grid()
+        ax.scatter(x, y, c=df[class_label])
+
+        plt.xlabel(fst)
+        plt.ylabel(snd)
+
+    plt.show()
+  ```
+]
+
+== Dropped NaNs
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-dropna-vis",
+  fig-caption: [Playboy dataset with dropped NaNs],
+  fig-layout-columns: (1fr, 1fr, 1fr),
+)[
+  ```python
+  scatter_df_pairs(imputed_dfs['dropna'], features, class_label)
+  ```
+]
+
+== `SimpleImputer`
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-simple-imp-vis",
+  fig-caption: [Playboy dataset with simple imputer applied],
+  fig-layout-columns: (1fr, 1fr, 1fr),
+)[
+  ```python
+  scatter_df_pairs(imputed_dfs['simple_imp'], features, class_label)
+  ```
+]
+
+== MICE
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-mice-vis",
+  fig-caption: [Playboy dataset with mice applied],
+  fig-layout-columns: (1fr, 1fr, 1fr),
+)[
+  ```python
+  scatter_df_pairs(imputed_dfs['MICE'], features, class_label)
+  ```
+]
+
+== KNN imputer
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-knn-imp-vis",
+  fig-caption: [Playboy dataset with knn imputer applied],
+  fig-layout-columns: (1fr, 1fr, 1fr),
+)[
+  ```python
+  scatter_df_pairs(imputed_dfs['KNN'], features, class_label)
   ```
 ]

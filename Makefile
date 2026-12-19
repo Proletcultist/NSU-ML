@@ -18,6 +18,7 @@ fifth: ${BUILD_DIR}/5.pdf
 
 ${BUILD_DIR}/1.pdf: ${SRC_DIR}/1/data.csv
 ${BUILD_DIR}/4.pdf: ${SRC_DIR}/4/data.csv
+${BUILD_DIR}/5.pdf: ${SRC_DIR}/5/data.csv
 
 ${VENV_DIR}: ${REQUIREMENTS_FILE}
 	${PYTHON} -m venv ${VENV_DIR}
