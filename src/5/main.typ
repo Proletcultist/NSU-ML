@@ -32,6 +32,8 @@
   from sklearn.model_selection import train_test_split
   from sklearn.metrics import roc_curve, auc, confusion_matrix
   from naive_bayes_kde import NaiveBayesClassifier
+  from matplotlib.lines import Line2D
+  from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
   n_features = 5
   feature_names = [f"X{i+1}" for i in range(n_features)]
@@ -44,6 +46,8 @@
       -np.ones(n_features)
   ]
   angles = [0, 15, 30, 45, 60, 75, 90]
+
+  kde_lda_angle = 45
 
   def get_rotation_matrix(n_features, angle_deg, plane=(1, 2)):
     theta = np.radians(angle_deg)
@@ -128,7 +132,6 @@
 
     return base_fpr, tpr_low, tpr_high, auc_low, auc_high
 
-
   def evaluate_and_plot_dataset(df, dataset_name, feature_cols, bandwidth=0.5, n_bootstraps=1000):
     pairs = list(itertools.combinations(feature_cols, 2))
     n_pairs = len(pairs)
@@ -211,5 +214,73 @@
     evaluate_and_plot_dataset(
         df_a, str(name), feature_names, bandwidth=0.5, n_bootstraps=1000
     )
+  ```
+]
+
+= Naive Bayes and LDA
+
+#calepin.chunk(
+  results: "hide",
+  label: "nb-kde-lda",
+)[
+  ```python
+  def compare_lda_and_nb(df, dataset_name, feature_cols, bandwidth=0.5):
+    pairs = list(itertools.combinations(feature_cols, 2))
+
+    for f1, f2 in pairs:
+        X_pair = df[[f1, f2]].values
+        y = df[class_label].values
+
+        X_train, X_test, y_train, y_test = train_test_split(
+            X_pair, y, test_size=0.3, stratify=y, random_state=random_state
+        )
+
+        nb_clf = NaiveBayesClassifier(bandwidth=bandwidth)
+        nb_clf.fit(X_train, y_train)
+
+        lda_clf = LinearDiscriminantAnalysis()
+        lda_clf.fit(X_train, y_train)
+
+        x_min, x_max = X_pair[:, 0].min() - 0.8, X_pair[:, 0].max() + 0.8
+        y_min, y_max = X_pair[:, 1].min() - 0.8, X_pair[:, 1].max() + 0.8
+        xx, yy = np.meshgrid(np.linspace(x_min, x_max, 120), np.linspace(y_min, y_max, 120))
+        grid = np.c_[xx.ravel(), yy.ravel()]
+
+        Z_nb = nb_clf.predict_proba(grid)[:, 1].reshape(xx.shape)
+        Z_lda = lda_clf.predict_proba(grid)[:, 1].reshape(xx.shape)
+
+        fig, ax = plt.subplots()
+
+        ax.contourf(xx, yy, Z_nb, levels=20, cmap="RdBu", alpha=0.18, vmin=0, vmax=1)
+
+        ax.contour(xx, yy, Z_nb, levels=[0.5], colors="black", linewidths=2, linestyles="-")
+        ax.contour(xx, yy, Z_lda, levels=[0.5], colors="green", linewidths=2, linestyles="--")
+
+        ax.scatter(
+            X_test[y_test == 0, 0], X_test[y_test == 0, 1],
+            c="tab:red", s=18, alpha=0.7, label="Class 0"
+        )
+        ax.scatter(
+            X_test[y_test == 1, 0], X_test[y_test == 1, 1],
+            c="tab:blue", s=18, alpha=0.7, label="Class 1"
+        )
+
+        ax.set_xlabel(f1)
+        ax.set_ylabel(f2)
+
+        plt.show()
+  ```
+]
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-lda",
+  fig-caption: [Naive Bayes KDE and LDA for df_45],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  compare_lda_and_nb(
+      dfs[kde_lda_angle], str(name), feature_names, bandwidth=0.5
+  )
   ```
 ]
