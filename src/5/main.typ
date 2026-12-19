@@ -38,6 +38,8 @@
   from sklearn.impute import SimpleImputer, KNNImputer
   from sklearn.experimental import enable_iterative_imputer
   from sklearn.impute import IterativeImputer
+  from sklearn.preprocessing import label_binarize
+  import math
 
   n_features = 5
   feature_names = [f"X{i+1}" for i in range(n_features)]
@@ -136,7 +138,7 @@
 
     return base_fpr, tpr_low, tpr_high, auc_low, auc_high
 
-  def evaluate_and_plot_dataset(df, dataset_name, feature_cols, bandwidth=0.5, n_bootstraps=1000):
+  def evaluate_and_plot_dataset_by_pairs(df, feature_cols, bandwidth=0.5, n_bootstraps=1000):
     pairs = list(itertools.combinations(feature_cols, 2))
     n_pairs = len(pairs)
 
@@ -145,7 +147,7 @@
         y = df[class_label].values
 
         X_train, X_test, y_train, y_test = train_test_split(
-            X_pair, y, test_size=0.3, stratify=y, random_state=random_state
+            X_pair, y, test_size=0.3, random_state=random_state
         )
 
         clf = NaiveBayesClassifier(bandwidth=bandwidth)
@@ -215,8 +217,8 @@
 )[
   ```python
   for name, df_a in dfs.items():
-    evaluate_and_plot_dataset(
-        df_a, str(name), feature_names, bandwidth=0.5, n_bootstraps=1000
+    evaluate_and_plot_dataset_by_pairs(
+        df_a, feature_names, bandwidth=0.5, n_bootstraps=1000
     )
   ```
 ]
@@ -228,7 +230,7 @@
   label: "nb-kde-lda",
 )[
   ```python
-  def compare_lda_and_nb(df, dataset_name, feature_cols, bandwidth=0.5):
+  def compare_lda_and_nb(df, feature_cols, bandwidth=0.5):
     pairs = list(itertools.combinations(feature_cols, 2))
 
     for f1, f2 in pairs:
@@ -236,7 +238,7 @@
         y = df[class_label].values
 
         X_train, X_test, y_train, y_test = train_test_split(
-            X_pair, y, test_size=0.3, stratify=y, random_state=random_state
+            X_pair, y, test_size=0.3, random_state=random_state
         )
 
         nb_clf = NaiveBayesClassifier(bandwidth=bandwidth)
@@ -284,7 +286,7 @@
 )[
   ```python
   compare_lda_and_nb(
-      dfs[kde_lda_angle], str(name), feature_names, bandwidth=0.5
+      dfs[kde_lda_angle], feature_names, bandwidth=0.5
   )
   ```
 ]
@@ -292,7 +294,7 @@
 = Playboy-stats-based datasets
 
 #calepin.chunk(
-  results: "verbatim",
+  results: "hide",
   label: "playboy-read",
 )[
   ```python
@@ -403,5 +405,169 @@
 )[
   ```python
   scatter_df_pairs(imputed_dfs['KNN'], features, class_label)
+  ```
+]
+
+= Playboy-stats-based datasets classification with Naive Bayes KDE
+
+#calepin.chunk(
+  results: "verbatiom",
+  label: "playboy-classifiers",
+)[
+  ```python
+  print(imputed_dfs['dropna'].to_string())
+
+  def evaluate_and_plot_roc_grid(
+      df,
+      feature_cols,
+      class_label,
+      bandwidth=0.5,
+      n_bootstraps=1000,
+  ):
+    tasks = [[col] for col in feature_cols] + [list(feature_cols)]
+    n_tasks = len(tasks)
+
+    y_all = df[class_label].astype(int).values
+    classes = np.unique(y_all)
+    is_binary = len(classes) == 2
+
+    for idx, cols in enumerate(tasks):
+        fig, ax = plt.subplots()
+
+        X = df[cols].astype(float).values
+
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y_all, test_size=0.3, random_state=random_state
+        )
+
+        clf = NaiveBayesClassifier(bandwidth=bandwidth)
+        clf.fit(X_train, y_train)
+
+        y_pred = clf.predict(X_test)
+        y_proba = clf.predict_proba(X_test)
+
+        if is_binary:
+            y_score = y_proba[:, 1]
+            y_true_bin = (y_test == classes[1]).astype(int)
+            y_pred_bin = (y_pred == classes[1]).astype(int)
+
+            fpr, tpr, _ = roc_curve(y_true_bin, y_score)
+            roc_auc = auc(fpr, tpr)
+
+            base_fpr, tpr_low, tpr_high, auc_low, auc_high = bootstrap_roc_ci(
+                y_true_bin, y_score, n_bootstraps=n_bootstraps, ci=95, random_state=random_state
+            )
+
+            tn, fp, fn, tp = confusion_matrix(y_true_bin, y_pred_bin).ravel()
+            sensitivity = tp / (tp + fn)
+            specificity = tn / (tn + fp)
+            op_fpr = 1.0 - specificity
+        else:
+            y_test_bin = label_binarize(y_test, classes=classes)
+            y_pred_bin = label_binarize(y_pred, classes=classes)
+
+            y_true_flat = y_test_bin.ravel()
+            y_score_flat = y_proba.ravel()
+
+            fpr, tpr, _ = roc_curve(y_true_flat, y_score_flat)
+            roc_auc = auc(fpr, tpr)
+
+            base_fpr, tpr_low, tpr_high, auc_low, auc_high = bootstrap_roc_ci(
+                y_true_flat, y_score_flat, n_bootstraps=n_bootstraps, ci=95, random_state=random_state
+            )
+
+            tn, fp, fn, tp = confusion_matrix(y_true_flat, y_pred_bin.ravel()).ravel()
+            sensitivity = tp / (tp + fn)
+            specificity = tn / (tn + fp)
+            op_fpr = 1.0 - specificity
+
+        ax.plot(fpr, tpr)
+        ax.fill_between(base_fpr, tpr_low, tpr_high, alpha=0.18)
+        ax.plot([0, 1], [0, 1], color="navy", lw=1, linestyle="--")
+        ax.scatter(
+            [op_fpr], [sensitivity], color="red", s=50, zorder=5
+        )
+
+        ax.set_xlabel("FPR")
+        ax.set_ylabel("TPR")
+        ax.grid(alpha=0.3)
+
+        plt.show()
+  ```
+]
+
+== Dropped NaNs
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-dropna-classification",
+  fig-caption: [Playboy dataset with dropped NaNs classification],
+  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_roc_grid(
+        df=imputed_dfs['dropna'],
+        feature_cols=features,
+        class_label=class_label,
+        bandwidth=0.5,
+        n_bootstraps=1000,
+    )
+  ```
+]
+
+== `SimpleImputer`
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-simple-imp-classification",
+  fig-caption: [Playboy dataset with simple imputer applied classification],
+  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_roc_grid(
+        df=imputed_dfs['simple_imp'],
+        feature_cols=features,
+        class_label=class_label,
+        bandwidth=0.5,
+        n_bootstraps=1000,
+    )
+  ```
+]
+
+== MICE
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-mice-classifier",
+  fig-caption: [Playboy dataset with mice applied classification],
+  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_roc_grid(
+        df=imputed_dfs['MICE'],
+        feature_cols=features,
+        class_label=class_label,
+        bandwidth=0.5,
+        n_bootstraps=1000,
+    )
+  ```
+]
+
+== KNN imputer
+
+#calepin.chunk(
+  results: "auto",
+  label: "playboy-knn-imp-classifier",
+  fig-caption: [Playboy dataset with knn imputer applied classification],
+  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_roc_grid(
+        df=imputed_dfs['KNN'],
+        feature_cols=features,
+        class_label=class_label,
+        bandwidth=0.5,
+        n_bootstraps=1000,
+    )
   ```
 ]
