@@ -194,7 +194,10 @@
         specificity = tn / (tn + fp)
         op_fpr = 1.0 - specificity
 
-        ax.plot(fpr, tpr)
+        ax.plot(
+          fpr, tpr,
+          label=f"AUC={roc_auc:.3f} [{auc_low:.3f}, {auc_high:.3f}]"
+        )
         ax.fill_between(base_fpr, tpr_low, tpr_high, alpha=0.18)
         ax.plot([0, 1], [0, 1], color="navy", lw=1, linestyle="--")
         ax.scatter(
@@ -204,6 +207,7 @@
         ax.set_xlabel("FPR")
         ax.set_ylabel("TPR")
         ax.grid(alpha=0.3)
+        ax.legend(loc="lower right", fontsize=7)
 
         plt.show()
   ```
@@ -411,12 +415,10 @@
 = Playboy-stats-based datasets classification with Naive Bayes KDE
 
 #calepin.chunk(
-  results: "verbatiom",
+  results: "hide",
   label: "playboy-classifiers",
 )[
   ```python
-  print(imputed_dfs['dropna'].to_string())
-
   def evaluate_and_plot_roc_grid(
       df,
       feature_cols,
@@ -481,7 +483,10 @@
             specificity = tn / (tn + fp)
             op_fpr = 1.0 - specificity
 
-        ax.plot(fpr, tpr)
+        ax.plot(
+          fpr, tpr,
+          label=f"AUC={roc_auc:.3f} [{auc_low:.3f}, {auc_high:.3f}]"
+        )
         ax.fill_between(base_fpr, tpr_low, tpr_high, alpha=0.18)
         ax.plot([0, 1], [0, 1], color="navy", lw=1, linestyle="--")
         ax.scatter(
@@ -491,6 +496,7 @@
         ax.set_xlabel("FPR")
         ax.set_ylabel("TPR")
         ax.grid(alpha=0.3)
+        ax.legend(loc="lower right", fontsize=7)
 
         plt.show()
   ```
@@ -498,22 +504,7 @@
 
 == Dropped NaNs
 
-#calepin.chunk(
-  results: "auto",
-  label: "playboy-dropna-classification",
-  fig-caption: [Playboy dataset with dropped NaNs classification],
-  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
-)[
-  ```python
-  evaluate_and_plot_roc_grid(
-        df=imputed_dfs['dropna'],
-        feature_cols=features,
-        class_label=class_label,
-        bandwidth=0.5,
-        n_bootstraps=1000,
-    )
-  ```
-]
+There is only #py[`len(dropna_data.index)`] objects from #py[`dropna_data[class_label].nunique()`] classes, so it's pointless to train classifier on this.
 
 == `SimpleImputer`
 
@@ -521,7 +512,26 @@
   results: "auto",
   label: "playboy-simple-imp-classification",
   fig-caption: [Playboy dataset with simple imputer applied classification],
-  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+  fig-layout-columns: (1fr, 1fr, 1fr),
+  fig-subcaptions: (
+    [Age],
+    [BirthDate],
+    [YearOfBirth],
+    [MonthOfBirth],
+    [MonthOfIssue],
+    [YearOfIssue],
+    [HeightM],
+    [WeightKg],
+    [BMI],
+    [Bust],
+    [Waist],
+    [Hips],
+    [BraSize],
+    [CupValue],
+    [CupSize],
+    [USA],
+    [All features],
+  ),
 )[
   ```python
   evaluate_and_plot_roc_grid(
@@ -540,7 +550,26 @@
   results: "auto",
   label: "playboy-mice-classifier",
   fig-caption: [Playboy dataset with mice applied classification],
-  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+  fig-layout-columns: (1fr, 1fr, 1fr),
+  fig-subcaptions: (
+    [Age],
+    [BirthDate],
+    [YearOfBirth],
+    [MonthOfBirth],
+    [MonthOfIssue],
+    [YearOfIssue],
+    [HeightM],
+    [WeightKg],
+    [BMI],
+    [Bust],
+    [Waist],
+    [Hips],
+    [BraSize],
+    [CupValue],
+    [CupSize],
+    [USA],
+    [All features],
+  ),
 )[
   ```python
   evaluate_and_plot_roc_grid(
@@ -559,7 +588,26 @@
   results: "auto",
   label: "playboy-knn-imp-classifier",
   fig-caption: [Playboy dataset with knn imputer applied classification],
-  fig-layout-columns: (1fr, 1fr, 1fr, 1fr),
+  fig-layout-columns: (1fr, 1fr, 1fr),
+  fig-subcaptions: (
+    [Age],
+    [BirthDate],
+    [YearOfBirth],
+    [MonthOfBirth],
+    [MonthOfIssue],
+    [YearOfIssue],
+    [HeightM],
+    [WeightKg],
+    [BMI],
+    [Bust],
+    [Waist],
+    [Hips],
+    [BraSize],
+    [CupValue],
+    [CupSize],
+    [USA],
+    [All features],
+  ),
 )[
   ```python
   evaluate_and_plot_roc_grid(
