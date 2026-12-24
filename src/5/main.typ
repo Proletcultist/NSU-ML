@@ -213,17 +213,108 @@
   ```
 ]
 
+== df_0
+
 #calepin.chunk(
   results: "auto",
-  label: "naive-bayes-kde",
+  label: "naive-bayes-kde-df-0",
   fig-caption: [Naive Bayes KDE],
   fig-layout-columns: (1fr, 1fr),
 )[
   ```python
-  for name, df_a in dfs.items():
-    evaluate_and_plot_dataset_by_pairs(
-        df_a, feature_names, bandwidth=0.5, n_bootstraps=1000
-    )
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[0], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
+  ```
+]
+
+== df_15
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-df-15",
+  fig-caption: [Naive Bayes KDE],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[15], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
+  ```
+]
+
+== df_30
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-df-30",
+  fig-caption: [Naive Bayes KDE],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[30], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
+  ```
+]
+
+== df_45
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-df-45",
+  fig-caption: [Naive Bayes KDE],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[45], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
+  ```
+]
+
+== df_60
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-df-60",
+  fig-caption: [Naive Bayes KDE],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[60], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
+  ```
+]
+
+== df_75
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-df-75",
+  fig-caption: [Naive Bayes KDE],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[75], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
+  ```
+]
+
+== df_90
+
+#calepin.chunk(
+  results: "auto",
+  label: "naive-bayes-kde-df-90",
+  fig-caption: [Naive Bayes KDE],
+  fig-layout-columns: (1fr, 1fr),
+)[
+  ```python
+  evaluate_and_plot_dataset_by_pairs(
+      dfs[90], feature_names, bandwidth=0.5, n_bootstraps=1000
+  )
   ```
 ]
 
